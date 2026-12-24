@@ -4820,6 +4820,8 @@
                                                                     Content="Delete"
                                                                     Padding="12,8"
                                                                     IsEnabled="{Binding CanDelete}"
+                                                                    ToolTipService.ShowOnDisabled="True"
+                                                                    ToolTip="{Binding DeleteTip}"
                                                                     Tag="{Binding}"
                                                                     Click="DeleteRunner_Click"/>
                                                         </Grid>
