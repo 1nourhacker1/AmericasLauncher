@@ -36,7 +36,7 @@ internal sealed class RunnerRegistry
     // which page checks it for updates. Both lists open the same CNF panel.
     private static readonly RunnerDefinition[] ListedDefinitions =
     [
-        new(RunnerIds.Vodka, RunnerPage.LaunchGame, [GitHubRelease],
+        new(RunnerIds.Vodka, RunnerPage.OtherRunners, [GitHubRelease],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
             capabilities: VodkaFamilyCapabilities | ProPreset | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
             launchOptions: LaunchOptionFormat.Larp,
