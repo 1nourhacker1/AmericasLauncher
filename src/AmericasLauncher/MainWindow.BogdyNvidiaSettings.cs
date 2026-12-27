@@ -9,12 +9,13 @@ namespace AmericasLauncher;
 /// <summary>VIctory - Bogdy on Nvidia: the engine's environment, its Game Settings and the console switch.</summary>
 public partial class MainWindow
 {
-    // BOGDY_PROFILE_DIR moves the engine's data (settings, saves, logs) under the Nvidia install.
+    // The engine keeps its data and shader cache in its own "Bogdy" folders. Do not point them into the install
+    // folder: it refuses to start unless installation, data, cache and history are separate.
     private static Dictionary<string, string?> BogdyNvidiaEnvironment() => new()
     {
         ["BOGDY_HOST_LAUNCHER"] = "1",
         ["BOGDY_LAUNCHER_UPDATES"] = "0",
-        ["BOGDY_PROFILE_DIR"] = BogdyPackage.NvidiaRoot,
+        ["BOGDY_PROFILE_DIR"] = null,   // also drop one inherited from the system
     };
 
     private string BogdyNvidiaGame => Path.Combine(_config.GameFolder, "game_scarlett_master.exe");
