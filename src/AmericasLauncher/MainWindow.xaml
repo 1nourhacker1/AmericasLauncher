@@ -1144,6 +1144,15 @@
                                             </TextBlock.Style>
                                         </TextBlock>
 
+                                        <!-- VIctory - Bogdy only: which graphics card's package it installs and plays -->
+                                        <StackPanel x:Name="BogdyGpuPanel" Visibility="Collapsed" Margin="0,8,0,0">
+                                            <TextBlock Text="Graphics card" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
+                                            <ComboBox x:Name="BogdyGpuBox" Style="{StaticResource ModernComboBox}" Width="200" HorizontalAlignment="Left"
+                                                      AutomationProperties.Name="Graphics card" SelectionChanged="BogdyGpu_Changed">
+                                                <ComboBoxItem Content="AMD"/>
+                                                <ComboBoxItem Content="Nvidia"/>
+                                            </ComboBox>
+                                        </StackPanel>
                                         <!-- Vodka only: the console and resolution it starts with -->
                                         <Grid x:Name="VodkaConsolePanel" Visibility="Collapsed" Margin="0,8,0,0">
                                             <Grid.ColumnDefinitions>
