@@ -71,9 +71,14 @@ public sealed class RunnerService
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
-    public static string VodkaContinuedRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vodka-continued");
+    /// <summary>Where Vodka Continued's folder was moved to (Manage > Move Runner folder). Empty: the default folder.</summary>
+    public static string VodkaContinuedDir { get; set; } = "";
 
-    /// <summary>Vodka Continued lives in %LOCALAPPDATA%\vodka-continued: its build, data, cache and runtime files.</summary>
+    public static string DefaultVodkaContinuedRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vodka-continued");
+
+    public static string VodkaContinuedRoot => string.IsNullOrWhiteSpace(VodkaContinuedDir) ? DefaultVodkaContinuedRoot : VodkaContinuedDir;
+
+    /// <summary>Vodka Continued lives in one folder (<see cref="VodkaContinuedRoot"/>): its build, data, cache and runtime files.</summary>
     public static string SourceDir(RunnerProfile p) => p.Id == RunnerIds.VodkaContinued
         ? VodkaContinuedRoot
         : Path.Combine(EffectiveRunnersRoot, "sources", p.Id);

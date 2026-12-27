@@ -2677,5 +2677,6 @@ SDL3.dll is in the Darner folder. ||| SDL3.dll 已在 Darner 資料夾中。
 SDL3 download failed. See the log. ||| SDL3 下載失敗。請查看記錄。
 Download the DLSS, FSR and SDL3 files Darner can use. ||| 下載 Darner 可使用的 DLSS、FSR 和 SDL3 檔案。
 Graphics card ||| 顯示卡
+Move Runner folder to another direction ||| 將執行器資料夾移至其他位置
 """;
 }

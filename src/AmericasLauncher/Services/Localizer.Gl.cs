@@ -2677,5 +2677,6 @@ SDL3.dll is in the Darner folder. ||| SDL3.dll está no cartafol de Darner.
 SDL3 download failed. See the log. ||| Fallou a descarga de SDL3. Consulta o rexistro.
 Download the DLSS, FSR and SDL3 files Darner can use. ||| Descarga os ficheiros DLSS, FSR e SDL3 que Darner pode usar.
 Graphics card ||| Tarxeta gráfica
+Move Runner folder to another direction ||| Mover o cartafol do runner a outra localización
 """;
 }

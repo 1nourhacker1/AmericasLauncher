@@ -174,6 +174,11 @@ internal static class RunnerUpdateChecks
             BogdyNvidiaSettings.ConsoleChoice(console, seriesX: true) != "series_x")
             throw new Exception("Bogdy on Nvidia picked the wrong console.");
 
+        // Moving a runner folder must not rewrite a neighbour whose name only starts the same way.
+        if (FolderRelocation.Rewrite(@"c:\a\vodka-continued\dlss;c:\a\vodka-continued-old", @"C:\a\vodka-continued", @"D:\v") !=
+            @"D:\v\dlss;c:\a\vodka-continued-old")
+            throw new Exception("A moved folder rewrote the wrong saved paths.");
+
         var update = new RunnerService.BogdyUpdate(true, "v1", "v2");
         if (update.Status != UpdateStatus.UpdateAvailable ||
             (update with { InstalledTag = "V2" }).Status != UpdateStatus.UpToDate ||
