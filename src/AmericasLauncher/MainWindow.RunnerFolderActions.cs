@@ -22,7 +22,7 @@ public partial class MainWindow
         if (profile.Definition.Id == RunnerIds.Vodka) return VodkaFolderActions();
         if (RunnerService.SeparateDataRoot(profile) is not { } root) return [];
         if (profile.Definition.Id == RunnerIds.VodkaContinued && RunnerService.LinkedExe(profile) == null)
-            return [OpenDataFolderAction(() => root), ("Move Runner folder to another direction", MoveVodkaContinuedFolder)];
+            return [OpenDataFolderAction(() => root), ("Move Runner folder to another location", MoveVodkaContinuedFolder)];
         return [OpenDataFolderAction(() => root)];
     }
 

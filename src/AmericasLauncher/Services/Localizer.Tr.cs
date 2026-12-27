@@ -2684,6 +2684,6 @@ SDL3.dll is in the Darner folder. ||| SDL3.dll Darner klasöründe.
 SDL3 download failed. See the log. ||| SDL3 indirilemedi. Günlüğe bakın.
 Download the DLSS, FSR and SDL3 files Darner can use. ||| Darner'ın kullanabileceği DLSS, FSR ve SDL3 dosyalarını indirin.
 Graphics card ||| Ekran kartı
-Move Runner folder to another direction ||| Runner klasörünü başka bir konuma taşı
+Move Runner folder to another location ||| Runner klasörünü başka bir konuma taşı
 """;
 }

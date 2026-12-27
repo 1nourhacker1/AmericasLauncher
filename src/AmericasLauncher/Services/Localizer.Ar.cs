@@ -2763,6 +2763,6 @@ SDL3.dll is in the Darner folder. ||| ملف SDL3.dll موجود في مجلد D
 SDL3 download failed. See the log. ||| فشل تنزيل SDL3. راجع السجل.
 Download the DLSS, FSR and SDL3 files Darner can use. ||| نزّل ملفات DLSS وFSR وSDL3 التي يمكن لـ Darner استخدامها.
 Graphics card ||| بطاقة الرسوميات
-Move Runner folder to another direction ||| نقل مجلد المشغّل إلى موقع آخر
+Move Runner folder to another location ||| نقل مجلد المشغّل إلى موقع آخر
 """;
 }
