@@ -167,6 +167,13 @@ internal static class RunnerUpdateChecks
         if (nvidia.Count != 1 || nvidia[0].Tag != "v1.0.2-nvidia" || nvidia[0].Parts.Count != 2 || !nvidia[0].Parts[0].Name.EndsWith(".001"))
             throw new Exception("Bogdy on Nvidia must offer only the -nvidia packages, with the parts in order.");
 
+        // A wrong match would start the game as the other console.
+        var console = BogdyNvidiaSettings.Catalogue(
+            ["not json", """{"event":"setting","key":"console_request","choices":["auto","series_s","series_x"]}"""]).Single();
+        if (BogdyNvidiaSettings.ConsoleChoice(console, seriesX: false) != "series_s" ||
+            BogdyNvidiaSettings.ConsoleChoice(console, seriesX: true) != "series_x")
+            throw new Exception("Bogdy on Nvidia picked the wrong console.");
+
         var update = new RunnerService.BogdyUpdate(true, "v1", "v2");
         if (update.Status != UpdateStatus.UpdateAvailable ||
             (update with { InstalledTag = "V2" }).Status != UpdateStatus.UpToDate ||

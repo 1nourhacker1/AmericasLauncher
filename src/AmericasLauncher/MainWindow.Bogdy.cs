@@ -144,7 +144,7 @@ public partial class MainWindow
 
     private bool _showingBogdyGpu;
 
-    /// <summary>Shows the AMD/Nvidia box on the Bogdy card. The console switch and Game Settings write AMD files only.</summary>
+    /// <summary>Shows the AMD/Nvidia box on the Bogdy card.</summary>
     private void ApplyBogdyGpu(RunnerProfile? profile)
     {
         BogdyGpuPanel.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
@@ -152,9 +152,6 @@ public partial class MainWindow
         _showingBogdyGpu = true;
         BogdyGpuBox.SelectedIndex = RunnerService.BogdyNvidia ? 1 : 0;
         _showingBogdyGpu = false;
-        if (!RunnerService.BogdyNvidia) return;
-        VodkaConsolePanel.Visibility = Visibility.Collapsed;
-        BogdyGameSettingsButton.Visibility = Visibility.Collapsed;
     }
 
     private void BogdyGpu_Changed(object sender, SelectionChangedEventArgs e)
@@ -178,22 +175,27 @@ public partial class MainWindow
     /// The Nvidia package has no PLAY.cmd. As its own launcher does, bogdy-cli.exe prepares the shaders and then
     /// starts the game; exit code 3011 means the game's menu asked for a restart.
     /// </summary>
-    private async Task BogdyNvidiaLaunchAsync(CancellationToken ct)
+    private async Task BogdyNvidiaLaunchAsync(bool seriesX, CancellationToken ct)
     {
         var root = BogdyPackage.NvidiaRoot;
         var cli = Path.Combine(root, BogdyPackage.NvidiaExe);
-        var game = Path.Combine(_config.GameFolder, "game_scarlett_master.exe");
+        var game = BogdyNvidiaGame;
         if (!File.Exists(game))
         {
             BogdyLog($"[!!] {game} was not found. Choose the game folder that holds it.");
             return;
         }
-        var environment = new Dictionary<string, string?> { ["BOGDY_HOST_LAUNCHER"] = "1", ["BOGDY_LAUNCHER_UPDATES"] = "0" };
+        var environment = BogdyNvidiaEnvironment();
         Task<int> Run(string command) => ProcessRunner.RunAsync(cli, $"{command} \"{game}\" --json", root, BogdyLog, ct, environment);
+
+        // Yellow (ANSI 33): the progress lines below can run for hours before the game window appears.
+        BogdyLog("\u001b[33mThe game is not frozen: shaders are being prepared before it starts. " +
+            "The progress lines below show how far it is. The first time can take hours; keep the launcher open.\u001b[0m");
+        await BogdyNvidiaApplyConsoleAsync(seriesX, ct);
 
         for (var restarts = 0; restarts <= 5; restarts++)
         {
-            BogdyLog("=== Preparing shaders (the first time can take hours) ===");
+            BogdyLog("=== Preparing shaders ===");
             var code = await Run("prepare --level essential");
             if (code == 0)
             {
@@ -217,7 +219,7 @@ public partial class MainWindow
     {
         if (RunnerService.BogdyNvidia)
         {
-            await BogdyNvidiaLaunchAsync(ct);
+            await BogdyNvidiaLaunchAsync(ConsoleModeFor(profile) == "x", ct);
             return;
         }
         var play = Path.Combine(BogdyPackage.Root, BogdyPackage.Play);
