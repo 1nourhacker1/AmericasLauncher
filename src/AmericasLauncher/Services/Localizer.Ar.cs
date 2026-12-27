@@ -1891,6 +1891,8 @@ Downloads the newest stable MiniXS.exe. ||| ينزّل أحدث إصدار مس�
 More runners will be added in the future. ||| ستُضاف مشغّلات أخرى في المستقبل.
 Vodka - Nvidia Only ||| Vodka - لكروت Nvidia فقط
 Only for Nvidia ||| لكروت Nvidia فقط
+Experimental: Native PC renderer ||| تجريبي: عارض PC الأصلي
+Needs Vodka Continued 1.1.2 or newer. HDR, Ray Reconstruction, FSR, XeSS and mods do not work with it yet, and it crashes on some cards. Your saves are backed up before it starts. ||| يتطلب Vodka Continued 1.1.2 أو أحدث. لا تعمل معه بعد HDR وRay Reconstruction وFSR وXeSS والتعديلات، وينهار على بعض البطاقات. تُنسخ ملفات الحفظ احتياطيًا قبل تشغيله.
 Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| التحكم بلوحة المفاتيح والفأرة في Vodka عبر أداة التثبيت الخاصة بالإصدار. يُنزّل «تثبيت» أحدث إصدار ويتحقق منه.
 Remove truekeys from Vodka ||| إزالة truekeys من Vodka
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| قائمة مدرّب ولعب تعاوني عبر الإنترنت لمشغّلات DirectX 12. يسألك «تثبيت» عن المشغّل المقصود.

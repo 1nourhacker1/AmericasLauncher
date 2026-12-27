@@ -2193,6 +2193,8 @@ Install Release ▾ ||| Instalar versão ▾
 Choose a release ||| Escolha uma versão
 Vodka - Nvidia Only ||| Vodka - Somente Nvidia
 Only for Nvidia ||| Apenas para Nvidia
+Experimental: Native PC renderer ||| Experimental: renderizador nativo de PC
+Needs Vodka Continued 1.1.2 or newer. HDR, Ray Reconstruction, FSR, XeSS and mods do not work with it yet, and it crashes on some cards. Your saves are backed up before it starts. ||| Requer o Vodka Continued 1.1.2 ou mais recente. HDR, Ray Reconstruction, FSR, XeSS e mods ainda não funcionam com ele, e falha em algumas placas. É feita uma cópia dos seus saves antes de iniciar.
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| Menu de trainer e co-op online para runners DirectX 12. Instalar pergunta para qual runner ele é.
 Custom Radio with Vise Mod ||| Custom Radio com Vise Mod
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| Adiciona sua própria estação à roda de rádio: músicas locais, YouTube, Plex ou Spotify. Instalar executa o instalador do autor para cada runner escolhido (o VISE também é instalado se estiver faltando). Excluir mantém sua música, configurações e o VISE.

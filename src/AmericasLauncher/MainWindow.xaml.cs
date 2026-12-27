@@ -2759,6 +2759,13 @@ public partial class MainWindow : Window
             return;
         }
 
+        // Before the shared saves session: the backup reads the saves as they are now.
+        if (VodkaContinuedNative.IsChosen(profile, _launchStore.Get(profile.Id)))
+        {
+            if (!await ReadyVodkaContinuedNativeAsync(profile, log)) return;
+            if (SelectedProfile != profile || _launchCts != null || RunnerOperationInProgress || BlockedByRunningGame()) return;
+        }
+
         var guardedRoot = GuardedVodkaRoot(profile);
         if (guardedRoot != null && (_updateLockedWindow || _launchCts != null || BlockedByRunningGame())) return;
         if (guardedRoot != null && !GamePaths.SameExecutableSelection(configuredExe, _config.GameExe))

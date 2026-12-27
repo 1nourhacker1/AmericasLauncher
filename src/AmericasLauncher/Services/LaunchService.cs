@@ -111,6 +111,14 @@ public sealed class LaunchService
             log($"Console: {(consoleMode == "off" ? "OFF" : consoleMode == "s" ? "Xbox Series S" : "Xbox Series X")}");
         // Project-Kovak takes the skip only as a game argument after "--" (its CLI has no environment switch).
         if (skipIntro && profile.Definition.LaunchOptions == LaunchOptionFormat.Larp) env["LARP_SKIP_INTRO"] = "1";
+        // Not a variable of the game: it only says which of the two programs to start.
+        env.Remove(VodkaContinuedNative.OptionName);
+        if (VodkaContinuedNative.IsChosen(profile, options))
+        {
+            (exe, args) = VodkaContinuedNative.Start(workDir, gameExe, options.ExtraArgs, consoleMode,
+                HardwareDetect.Current.Gpu.VendorId == 0x10DE, env);
+            log("Native PC renderer (experimental). The first start prepares shaders and can take a long time.");
+        }
         log($"> {args}");
 
         Directory.CreateDirectory(Path.GetDirectoryName(GameLogPath)!);
