@@ -7,8 +7,8 @@ internal sealed class StorageFixture : IDisposable
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("runner-storage-");
     internal AppConfig Config { get; }
-    internal RunnerProfile Custom { get; } = new() { Id = RunnerIds.Custom, Name = "Custom", GitUrl = "https://example.invalid/custom" };
-    internal RunnerProfile Vodka { get; } = new() { Id = RunnerIds.Vodka, Name = "Vodka" };
+    internal RunnerProfile Custom { get; } = new() { Id = RunnerIds.Custom, Name = "Custom", IsNew = false, GitUrl = "https://example.invalid/custom" };
+    internal RunnerProfile Vodka { get; } = new() { Id = RunnerIds.Vodka, Name = "Vodka", IsNew = false };
     internal SharedSaves Shared { get; }
     internal RunnerStorageResolver Paths { get; }
     internal LaunchOptionsStore Options { get; } = new();
@@ -35,10 +35,21 @@ internal sealed class StorageFixture : IDisposable
 
     internal string At(params string[] parts) => Path.Combine([_root.FullName, .. parts]);
 
-    internal static string Put(string path)
+    internal string CommunityFolder => At("home", "CNF-Larp-Community");
+    internal string MiniFolder => At("mini", "minixs");
+    internal string FoxFolder => At("home", "AmericasLauncher", "foxhound");
+    internal string CustomSource => At("runners", "sources", Custom.Id);
+    internal string CustomRelease => At("runners", "releases", Custom.Id);
+
+    internal static long TotalBytes(params string[] files) => files.Sum(path => new FileInfo(path).Length);
+
+    internal string Put(string path, string content = "fixture")
     {
+        var relative = Path.GetRelativePath(_root.FullName, path);
+        if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar))
+            throw new InvalidOperationException($"Path outside storage fixture: {path}");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, "fixture");
+        File.WriteAllText(path, content);
         return path;
     }
 

@@ -7,14 +7,29 @@ using static StorageFixture;
 
 internal static partial class StorageChecks
 {
+    internal static void Inventory()
+    {
+        using var f = new StorageFixture();
+        var continued = new RunnerProfile { Id = RunnerIds.VodkaContinued, IsNew = false };
+        RunnerProfile[] profiles = [continued, f.Vodka];
+        var registry = new RunnerRegistry([.. profiles, f.Custom]);
+        var profileIds = profiles.Select(p => p.Id).ToArray();
+        var cnfIds = registry.Cards.Where(card => card.Cnf != null).Select(card => card.Definition.Id);
+        var expected = profileIds.Concat(cnfIds).Append(RunnerIds.Coroq).Append(f.Custom.Id).ToArray();
+        var actual = f.Paths.Inventory(registry).Select(entry => entry.RunnerId).ToArray();
+        Check(actual.Distinct().Count() == actual.Length && actual.Order().SequenceEqual(expected.Order()),
+            "Storage lists each configured build and package once");
+        Check(actual.Where(profileIds.Contains).SequenceEqual(profileIds), "Storage preserves the configured profile order");
+    }
+
     internal static async Task BuildRemoval()
     {
         using var f = new StorageFixture();
-        var source = RunnerService.SourceDir(f.Custom);
-        var release = RunnerService.ReleaseDir(f.Custom);
-        var built = Put(Path.Combine(source, "built.exe"));
-        var packaged = Put(Path.Combine(release, "release.exe"));
-        var save = Put(Path.Combine(source, "data", "save"));
+        var source = f.CustomSource;
+        var release = f.CustomRelease;
+        var built = f.Put(Path.Combine(source, "built.exe"));
+        var packaged = f.Put(Path.Combine(release, "release.exe"));
+        var save = f.Put(Path.Combine(source, "data", "save"));
         var sourcePlan = f.Plan(f.Custom.Id, StorageTarget.Source);
         Check(RunnerStorageService.CheckConfirmation(confirmed: false, isBusy: () => throw new Exception("cancelled"))
             == StorageBlockReason.Cancelled, "cancellation takes priority over busy checks");
@@ -23,7 +38,7 @@ internal static partial class StorageChecks
         Check(RunnerStorageService.CheckConfirmation(confirmed: true, isBusy: () => false)
             == StorageBlockReason.None, "idle after consent");
         RunnerService.CustomRunnersRoot = f.At("elsewhere");
-        var other = Put(Path.Combine(RunnerService.SourceDir(f.Custom), "other.exe"));
+        var other = f.Put(f.At("elsewhere", "sources", f.Custom.Id, "other.exe"));
         Check((await f.Storage.RemoveAsync(sourcePlan, RemovalMode.RemoveAll)).Reason == StorageBlockReason.Changed
             && File.Exists(other) && File.Exists(built), "path change rejects stale plan");
         RunnerService.CustomRunnersRoot = f.At("runners");
@@ -37,17 +52,17 @@ internal static partial class StorageChecks
     internal static async Task VodkaCache()
     {
         using var f = new StorageFixture();
-        var pipeline = Put(f.At("pipeline", "file"));
-        var cache = Put(f.At("moved", "cache", "shader"));
-        var vodkaShader = Put(f.At("vodka-data", "cache", "shader"));
-        var vodkaData = Put(f.At("vodka-data", "data", "save"));
+        var pipeline = f.Put(f.At("pipeline", "file"));
+        var cache = f.Put(f.At("moved", "cache", "shader"));
+        var vodkaShader = f.Put(f.At("vodka-data", "cache", "shader"));
+        var vodkaData = f.Put(f.At("vodka-data", "data", "save"));
         Check(RunnerService.ReleaseDir(f.Vodka) == f.At("vodka") && RunnerService.VodkaModsDirectory == f.At("vodka", "mods")
             && RunnerService.SeparateDataRoot(f.Vodka) == f.At("vodka-data"), "Vodka release and data can differ");
         Check((await f.Storage.RemoveAsync(f.Plan(f.Vodka.Id, StorageTarget.Cache), RemovalMode.RemoveAll)).Reason == StorageBlockReason.None, "clear Vodka cache");
         Check(!File.Exists(vodkaShader) && File.Exists(vodkaData) && File.Exists(pipeline) && File.Exists(cache), "cache cleanup isolated");
 
         f.Storage.UseVodkaDataFolder(RunnerService.VodkaReleaseDir);
-        Put(f.At("vodka", "vodka.exe"));
+        f.Put(f.At("vodka", "vodka.exe"));
         Check(RunnerService.VodkaRootDirectory == RunnerService.VodkaReleaseDir
             && f.Storage.PlanRemoval(new(f.Vodka.Id, StorageTarget.Release)).Allowed,
             "Vodka can use the release folder for its own data");
@@ -76,8 +91,8 @@ internal static partial class StorageChecks
         var configured = new RunnerProfile { Id = RunnerIds.Coroq, IsNew = false };
         using var f = new StorageFixture(extraProfile: configured);
         var root = f.At("local", "coroq");
-        var engine = Put(Path.Combine(root, "native", "coroq-engine.exe"));
-        var save = Put(Path.Combine(root, "data", "save"));
+        var engine = f.Put(Path.Combine(root, "native", "coroq-engine.exe"));
+        var save = f.Put(Path.Combine(root, "data", "save"));
         var row = (await f.Storage.InventoryAsync()).Single(e => e.RunnerId == request.RunnerId);
         var plan = f.Storage.GetRowRemovalOptions(row).Available.Single();
         Check(plan.Request == request && plan.Folder == root && plan.CanKeepPlayerFiles && f.Storage.CanRemoveFromCard(request),
@@ -98,14 +113,14 @@ internal static partial class StorageChecks
         var profile = new RunnerProfile { Id = RunnerIds.VodkaContinued, IsNew = false };
         using var f = new StorageFixture(extraProfile: profile);
         var root = f.At("local", "vodka-continued");
-        var exe = Put(Path.Combine(root, "vodka-continued.exe"));
-        var save = Put(Path.Combine(root, "data", "save"));
-        var mod = Put(Path.Combine(root, "mods", "mod"));
-        var shader = Put(Path.Combine(root, "cache", "shader"));
+        var exe = f.Put(Path.Combine(root, "vodka-continued.exe"));
+        var save = f.Put(Path.Combine(root, "data", "save"));
+        var mod = f.Put(Path.Combine(root, "mods", "mod"));
+        var shader = f.Put(Path.Combine(root, "cache", "shader"));
         var row = (await f.Storage.InventoryAsync()).Single(e => e.RunnerId == profile.Id);
         var options = f.Storage.GetRowRemovalOptions(row);
         var plan = options.Available.Single();
-        Check(row.Location == root && row.Bytes == RunnerService.GetDirectorySize(root)
+        Check(row.Location == root && row.Bytes == TotalBytes(exe, save, mod, shader)
             && plan.Request.Target == StorageTarget.Release && plan.CanKeepPlayerFiles && options.Blocked.Length == 0
             && f.Storage.CanRemoveBuild(profile), "Continued counts its shared release and data folder once");
         Check(!f.Storage.PlanRemoval(new(profile.Id, StorageTarget.Source)).Allowed,
@@ -125,27 +140,45 @@ internal static partial class StorageChecks
             "a stale Continued release cannot delete retained player files");
     }
 
-    internal static async Task CommunityRemoval()
+    internal static void LegacyOwnership()
     {
         using var f = new StorageFixture();
-        var community = new StorageRequest(RunnerIds.CnfCommunity, StorageTarget.Installation);
-        var cnf = f.Paths.CnfFolder(CnfRunner.Community);
-        var original = f.Paths.CnfFolder(CnfRunner.Original);
-        Put(f.At("home", "imported", "bin", "larp.exe"));
-        Put(f.At("home", "imported", "series-s.cmd"));
+        f.Config.CnfCommunityTag = "manual";
+        f.Put(Path.Combine(f.CommunityFolder, "bin", "larp.exe"));
+        f.Put(Path.Combine(f.CommunityFolder, "series-x.cmd"));
+        Check(f.Storage.PlanRemoval(new(RunnerIds.CnfCommunity, StorageTarget.Installation)).Reason == StorageBlockReason.PlayerCopy,
+            "legacy manual tag protects the default installation");
+
+        f.Config.DarnerFolder = f.At("game");
+        f.Put(f.At("game", "darner.exe"));
+        var exeOnly = new StorageRequest(RunnerIds.Darner, StorageTarget.Executable);
+        Check(!f.Storage.CanRemoveFromCard(exeOnly) && f.Storage.PlanRemoval(exeOnly).Allowed, "legacy EXE only in gear menu");
+    }
+
+    internal static void AdoptOriginalCnf()
+    {
+        using var f = new StorageFixture();
+        var original = f.At("home", "CNF-Larp");
+        f.Put(f.At("home", "imported", "bin", "larp.exe"));
+        f.Put(f.At("home", "imported", "series-s.cmd"));
         f.Storage.RenameOriginalCnf(f.Storage.PlanOriginalCnfRename(f.At("home", "imported"))!);
         f.Storage.UseCnfFolder(CnfRunner.Original, original, adopted: true);
         f.Config.CnfTag = "v1";
         Check(!f.Storage.PlanRemoval(new(RunnerIds.CnfOriginal, StorageTarget.Installation)).Allowed
             && f.Config.PlayerRunnerFolders.Contains(original), "renamed manual install with detected version stays protected");
-        var cnfCache = Put(Path.Combine(cnf, "cache", "entry"));
+    }
+
+    internal static async Task CommunityRemoval()
+    {
+        using var f = new StorageFixture();
+        var community = new StorageRequest(RunnerIds.CnfCommunity, StorageTarget.Installation);
+        var cnf = f.CommunityFolder;
+        var cnfCache = f.Put(Path.Combine(cnf, "cache", "entry"));
         Check(!f.Storage.PlanRemoval(community).Allowed && f.Storage.PlanRemoval(new(community.RunnerId, StorageTarget.Cache)).Allowed,
             "cache alone is not a build");
-        var exe = Put(Path.Combine(cnf, "bin", "larp.exe"));
-        Put(Path.Combine(cnf, "series-x.cmd"));
-        var cnfSave = Put(Path.Combine(cnf, "data", "title", "saves", "slot"));
-        f.Config.CnfCommunityTag = "manual";
-        Check(!f.Storage.PlanRemoval(community).Allowed, "manual default folder protected");
+        var exe = f.Put(Path.Combine(cnf, "bin", "larp.exe"));
+        f.Put(Path.Combine(cnf, "series-x.cmd"));
+        var cnfSave = f.Put(Path.Combine(cnf, "data", "title", "saves", "slot"));
         f.Config.CnfCommunityTag = "v1";
         f.Config.CnfAmdFolder = cnf;
         Check(!f.Storage.PlanRemoval(community).Allowed, "two runners share the same location");
@@ -158,14 +191,13 @@ internal static partial class StorageChecks
     internal static async Task DarnerRemoval()
     {
         using var f = new StorageFixture();
-        var gameFile = Put(f.At("game", "game.exe"));
+        var gameFile = f.Put(f.At("game", "game.exe"));
         f.Config.DarnerFolder = f.Config.GameFolder;
         var exeOnly = new StorageRequest(RunnerIds.Darner, StorageTarget.Executable);
         Check(f.Storage.PlanRemoval(exeOnly).Reason == StorageBlockReason.Missing && !f.Storage.CanRemoveFromCard(exeOnly),
             "game folder alone does not make Darner removable");
-        var darner = Put(f.Paths.Executable(RunnerIds.Darner));
-        var localSave = Put(f.At("local", "darner", "data", "save"));
-        Check(!f.Storage.CanRemoveFromCard(exeOnly) && f.Storage.PlanRemoval(exeOnly).Allowed, "legacy EXE only in gear menu");
+        var darner = f.Put(f.At("game", "darner.exe"));
+        var localSave = f.Put(f.At("local", "darner", "data", "save"));
         f.Config.LauncherInstalledDarnerExe = darner;
         Check(f.Storage.CanRemoveFromCard(exeOnly), "recorded EXE on card");
         f.Config.PlayerRunnerFolders.Add(f.Config.GameFolder);
@@ -182,14 +214,14 @@ internal static partial class StorageChecks
         Check((await f.Storage.RemoveAsync(exePlan, RemovalMode.RemoveAll)).Reason == StorageBlockReason.None && File.Exists(gameFile)
             && File.Exists(localSave) && !File.Exists(darner), "EXE only keeps game and local files");
         var localOnly = f.Plan(RunnerIds.Darner, StorageTarget.Installation);
-        Put(darner);
+        f.Put(darner);
         Check((await f.Storage.RemoveAsync(localOnly, RemovalMode.RemoveAll)).Reason == StorageBlockReason.Changed
             && File.Exists(darner) && File.Exists(localSave), "new EXE after consent invalidates local-only removal");
         var all = f.Plan(RunnerIds.Darner, StorageTarget.Installation);
         Check((await f.Storage.RemoveAsync(all, RemovalMode.RemoveAll)).Reason == StorageBlockReason.None && File.Exists(gameFile)
             && !File.Exists(localSave) && !File.Exists(darner) && f.Config.DarnerFolder == "", "full uninstall scoped to runner files");
 
-        var externalDarner = Put(f.At("external-darner", "darner.exe"));
+        var externalDarner = f.Put(f.At("external-darner", "darner.exe"));
         f.Config.LauncherInstalledDarnerExe = darner;
         f.Storage.UsePlayerFolder(RunnerIds.Darner, Path.GetDirectoryName(externalDarner)!);
         Check(f.Config.LauncherInstalledDarnerExe == "" && f.Paths.Executable(RunnerIds.Darner) == externalDarner

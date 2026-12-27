@@ -11,10 +11,10 @@ internal static partial class StorageChecks
     {
         using var f = new StorageFixture();
         var source = f.Config.DarnerFolder = f.Config.GameFolder;
-        var game = Put(Path.Combine(source, "game.exe"));
-        var exe = f.Config.LauncherInstalledDarnerExe = f.Paths.Executable(RunnerIds.Darner);
+        var game = f.Put(Path.Combine(source, "game.exe"));
+        var exe = f.Config.LauncherInstalledDarnerExe = f.At("game", "darner.exe");
         var target = Directory.CreateDirectory(f.At("selected")).FullName;
-        var existing = Put(Path.Combine(target, "darner.exe"));
+        var existing = f.Put(Path.Combine(target, "darner.exe"));
 
         await Refused(MoveBlockReason.Changed, () => f.MoveAsync(RunnerIds.Darner, target, source),
             "Darner rejects stale source");
@@ -33,12 +33,12 @@ internal static partial class StorageChecks
     internal static async Task ExecutableMove()
     {
         using var f = new StorageFixture();
-        var gameFile = Put(f.At("game", "game.exe"));
+        var gameFile = f.Put(f.At("game", "game.exe"));
         f.Config.ReVIctoryFolder = f.Config.GameFolder;
-        var victory = Put(f.Paths.Executable(RunnerIds.ReVictory));
+        var victory = f.Put(f.At("game", "victory.exe"));
         f.Config.LauncherInstalledReVIctoryExe = victory;
         var destination = Directory.CreateDirectory(f.At("new-game")).FullName;
-        var conflict = Put(Path.Combine(destination, "victory.exe"));
+        var conflict = f.Put(Path.Combine(destination, "victory.exe"));
         await Refused(MoveBlockReason.DestinationOccupied, () => f.MoveAsync(RunnerIds.ReVictory, f.Config.GameFolder, destination),
             "collision refuses EXE move");
         Check(File.Exists(victory) && f.Config.ReVIctoryFolder == f.Config.GameFolder, "collision preserves EXE location");
@@ -56,11 +56,11 @@ internal static partial class StorageChecks
     internal static async Task FoxHoundMove()
     {
         using var f = new StorageFixture();
-        var foxExe = Put(f.Paths.Executable(RunnerIds.FoxHound));
+        var foxExe = f.Put(Path.Combine(f.FoxFolder, "Foxhound.exe"));
         var foxTarget = Directory.CreateDirectory(f.At("fox")).FullName;
-        var source = f.Paths.FoxHoundRoot;
-        var data = Put(Path.Combine(source, "settings", "config"));
-        var other = Put(Path.Combine(foxTarget, "unrelated"));
+        var source = f.FoxFolder;
+        var data = f.Put(Path.Combine(source, "settings", "config"));
+        var other = f.Put(Path.Combine(foxTarget, "unrelated"));
         var conflict = Directory.CreateDirectory(Path.Combine(foxTarget, "settings"));
         await Refused(MoveBlockReason.Changed, () => f.MoveAsync(RunnerIds.FoxHound, foxTarget, source),
             "FoxHound rejects stale source");
@@ -83,7 +83,7 @@ internal static partial class StorageChecks
         using var f = new StorageFixture();
         var parent = f.At("future");
         var target = Path.Combine(parent, "minixs");
-        var result = await f.MoveAsync(RunnerIds.MiniXs, MiniXsService.Dir, parent);
+        var result = await f.MoveAsync(RunnerIds.MiniXs, f.MiniFolder, parent);
         Check(result.Destination == target && MiniXsService.Dir == target && f.Config.MiniXsFolder == parent
             && !Directory.Exists(target), "absent MiniXS changes only the selected parent");
     }
@@ -91,9 +91,9 @@ internal static partial class StorageChecks
     internal static async Task MiniXsMove()
     {
         using var f = new StorageFixture();
-        Put(MiniXsService.Exe);
-        var mini = MiniXsService.Dir;
-        Put(f.At("occupied", "minixs", "file"));
+        f.Put(Path.Combine(f.MiniFolder, "MiniXS.exe"));
+        var mini = f.MiniFolder;
+        f.Put(f.At("occupied", "minixs", "file"));
         await Refused(MoveBlockReason.DestinationOccupied, () => f.MoveAsync(RunnerIds.MiniXs, mini, f.At("occupied")),
             "MiniXS requires empty target");
         await Refused(MoveBlockReason.NestedDestination, () => f.MoveAsync(RunnerIds.MiniXs, mini, mini),
@@ -114,17 +114,17 @@ internal static partial class StorageChecks
     internal static async Task VodkaGuards()
     {
         using var f = new StorageFixture();
-        var root = RunnerService.VodkaReleaseDir;
-        var exe = Put(Path.Combine(root, "vodka.exe"));
+        var root = f.At("vodka");
+        var exe = f.Put(Path.Combine(root, "vodka.exe"));
         var picked = Directory.CreateDirectory(f.At("picked")).FullName;
-        var occupied = Put(f.At("occupied", "other"));
+        var occupied = f.Put(f.At("occupied", "other"));
         var progress = new Progress<(long Done, long Total)>();
         var published = false;
         Task Move(string source, string destination) =>
             f.MoveAsync(RunnerIds.Vodka, source, destination, progress, _ => published = true);
 
         var stale = Directory.CreateDirectory(f.At("stale")).FullName;
-        Put(Path.Combine(stale, "old.exe"));
+        f.Put(Path.Combine(stale, "old.exe"));
         await Refused(MoveBlockReason.Changed, () => Move(stale, picked), "Vodka rejects stale source");
         await Refused(MoveBlockReason.DestinationOccupied, () => Move(root, f.At("occupied")),
             "Vodka requires an empty destination");
@@ -132,7 +132,7 @@ internal static partial class StorageChecks
             "Vodka rejects a nested destination");
         foreach (var location in new[] { root, picked })
         {
-            var journal = Put(location + ".install.json");
+            var journal = f.Put(location + ".install.json");
             await Refused(MoveBlockReason.PendingUpdate, () => Move(root, picked),
                 "pending Vodka update prevents a move");
             Check(File.Exists(journal), "move leaves pending update journal untouched");
@@ -149,18 +149,19 @@ internal static partial class StorageChecks
     internal static async Task VodkaMove()
     {
         using var f = new StorageFixture();
-        var vodkaData = Put(f.At("vodka-data", "data", "save"));
-        var root = RunnerService.VodkaReleaseDir;
-        Put(Path.Combine(root, "first.dll"));
-        Put(Path.Combine(root, "second.dll"));
-        var files = Directory.GetFiles(root);
+        var vodkaData = f.Put(f.At("vodka-data", "data", "save"));
+        var root = f.At("vodka");
+        var first = f.Put(Path.Combine(root, "first.dll"), "short");
+        var second = f.Put(Path.Combine(root, "second.dll"), "second file");
+        var files = new[] { first, second };
+        var dllBytes = TotalBytes(first, second);
         var picked = f.At("new-vodka");
         f.Options.Set(f.Vodka.Id, new RunnerLaunchOptions
         {
             ExtraArgs = "--test",
             Env = new()
             {
-                ["LARP_DLL"] = files[0], ["LARP_DATA_DIR"] = f.At("vodka-data", "data"),
+                ["LARP_DLL"] = first, ["LARP_DATA_DIR"] = f.At("vodka-data", "data"),
                 ["ROOT"] = root.ToUpperInvariant(), ["SIBLING"] = root + "-backup"
             }
         });
@@ -177,24 +178,29 @@ internal static partial class StorageChecks
         var movedFile = new TaskCompletionSource();
         var rollbackProgress = new Progress<(long Done, long Total)>(p =>
         {
-            if (p.Done > 0) movedFile.TrySetResult();
+            if (p.Total != dllBytes)
+                movedFile.TrySetException(new Exception($"Vodka rollback expected {dllBytes} total bytes, reported {p.Total}."));
+            else if (p.Done > 0 && p.Done < dllBytes) movedFile.TrySetResult();
         });
         foreach (var locked in files)
         {
             using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.None))
                 await Refused(IsSharingViolation, () => f.MoveAsync(RunnerIds.Vodka, root, picked, rollbackProgress, Publish),
                     "Vodka fails on locked " + Path.GetFileName(locked));
-            Check(publications.Count == 0 && files.All(File.Exists) && RunnerService.VodkaReleaseDir == root
+            Check(publications.Count == 0 && File.ReadAllText(first) == "short" && File.ReadAllText(second) == "second file"
+                && RunnerService.VodkaReleaseDir == root
                 && f.Config.VodkaInstallDir == root && !Directory.EnumerateFileSystemEntries(picked).Any(),
                 "Vodka restores both files and keeps the original location");
         }
         await movedFile.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        var settings = Put(Path.Combine(root, "settings", "config"));
-        var size = FolderTransfer.Measure(root);
+        var settings = f.Put(Path.Combine(root, "settings", "config"));
+        var size = TotalBytes(first, second, settings);
         var finished = new TaskCompletionSource();
         var reports = new Progress<(long Done, long Total)>(p =>
         {
-            if (p.Done == size && p.Total == size) finished.TrySetResult();
+            if (p.Total != size)
+                finished.TrySetException(new Exception($"Vodka move expected {size} total bytes, reported {p.Total}."));
+            else if (p.Done == size) finished.TrySetResult();
         });
         var result = await f.MoveAsync(RunnerIds.Vodka, root, picked, reports, Publish);
         await finished.Task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -204,9 +210,10 @@ internal static partial class StorageChecks
         Check(updated.ExtraArgs == "--test" && updated.Env["ROOT"] == picked && updated.Env["SIBLING"] == root + "-backup",
             "Vodka repoints exact roots and preserves sibling prefixes and arguments");
         Check(result.Destination == picked && result.Warnings.Count == 0, "Vodka reports its completed destination");
-        Check(files.All(file => File.Exists(Path.Combine(picked, Path.GetFileName(file)))) && f.Config.VodkaInstallDir == picked
+        Check(files.All(file => !File.Exists(file)) && File.ReadAllText(Path.Combine(picked, "first.dll")) == "short"
+            && File.ReadAllText(Path.Combine(picked, "second.dll")) == "second file" && f.Config.VodkaInstallDir == picked
             && File.Exists(vodkaData), "Vodka moves release leaving redirected data alone");
-        Check(publications.SequenceEqual([true]) && f.Options.Get(f.Vodka.Id)!.Env["LARP_DLL"] == Path.Combine(picked, Path.GetFileName(files[0]))
+        Check(publications.SequenceEqual([true]) && f.Options.Get(f.Vodka.Id)!.Env["LARP_DLL"] == Path.Combine(picked, Path.GetFileName(first))
             && f.Options.Get(f.Vodka.Id)!.Env["LARP_DATA_DIR"] == f.At("vodka-data", "data"), "Vodka repoints only release paths");
     }
 
@@ -222,9 +229,9 @@ internal static partial class StorageChecks
 
         using var f = new StorageFixture();
         var source = f.At("import");
-        var file = Put(Path.Combine(source, "series-x.cmd"));
+        var file = f.Put(Path.Combine(source, "series-x.cmd"));
         var target = f.At("CNF-Larp");
-        var selected = f.Paths.CnfFolder(CnfRunner.Original);
+        var selected = f.At("home", "CNF-Larp");
         var sharedSource = Directory.CreateDirectory(f.At("shared", "import")).FullName;
         var plan = f.Storage.PlanOriginalCnfRename(source)!;
         Check(plan.Destination == target && File.Exists(file) && !Directory.Exists(target), "CNF rename planning only derives the sibling");
@@ -233,8 +240,7 @@ internal static partial class StorageChecks
         using (f.Shared.Lock())
             Refused(IsSharingViolation, () => f.Storage.RenameOriginalCnf(plan),
                 "CNF import rename requires the save lease");
-        var conflict = Put(Path.Combine(target, "series-x.cmd"));
-        File.WriteAllText(conflict, "other installation");
+        var conflict = f.Put(Path.Combine(target, "series-x.cmd"), "other installation");
         Refused(MoveBlockReason.DestinationOccupied, () => f.Storage.RenameOriginalCnf(plan),
             "CNF import destination became occupied");
         Check(File.ReadAllText(file) == "fixture" && File.ReadAllText(conflict) == "other installation",
@@ -250,15 +256,15 @@ internal static partial class StorageChecks
     internal static async Task CnfGuards()
     {
         using var f = new StorageFixture();
-        var source = f.Paths.CnfFolder(CnfRunner.Amd);
-        var exe = Put(Path.Combine(source, "bin", "larp.exe"));
+        var source = f.At("home", "CNF-Larp-AMD");
+        var exe = f.Put(Path.Combine(source, "bin", "larp.exe"));
         var picked = Directory.CreateDirectory(f.At("picked")).FullName;
-        var target = Path.Combine(picked, Path.GetFileName(f.Paths.CnfDefault(CnfRunner.Amd)));
+        var target = Path.Combine(picked, Path.GetFileName(source));
         var progress = new Progress<(long Done, long Total)>();
         Task Move(string from, string to) => f.MoveAsync(RunnerIds.CnfAmd, from, to, progress);
 
         var stale = Directory.CreateDirectory(f.At("stale")).FullName;
-        Put(Path.Combine(stale, "old.exe"));
+        f.Put(Path.Combine(stale, "old.exe"));
         await Refused(MoveBlockReason.Changed, () => Move(stale, picked), "CNF rejects stale source");
         await Refused(MoveBlockReason.DestinationOccupied, () => Move(source, f.At("home")),
             "CNF refuses its existing folder");
@@ -278,8 +284,8 @@ internal static partial class StorageChecks
         Check(File.Exists(exe) && f.Config.CnfAmdFolder == "" && !Directory.EnumerateFileSystemEntries(target).Any(),
             "refused AMD moves keep the active installation");
 
-        var fixedRoot = f.Paths.CnfFolder(CnfRunner.Gimzzy);
-        var script = Put(Path.Combine(fixedRoot, "play.cmd"));
+        var fixedRoot = f.At("local", "gimzzylarp");
+        var script = f.Put(Path.Combine(fixedRoot, "play.cmd"));
         await Refused(MoveBlockReason.Unsupported, () => f.MoveAsync(RunnerIds.CnfGimzzy, fixedRoot, f.At("other"), progress),
             "Gimzzy has a fixed location");
         Check(File.Exists(script), "Gimzzy stays at the fixed location");
@@ -288,9 +294,9 @@ internal static partial class StorageChecks
     internal static async Task CnfMove()
     {
         using var f = new StorageFixture();
-        var cnf = f.Paths.CnfFolder(CnfRunner.Community);
-        Put(Path.Combine(cnf, "bin", "larp.exe"));
-        Put(Path.Combine(cnf, "series-x.cmd"));
+        var cnf = f.CommunityFolder;
+        f.Put(Path.Combine(cnf, "bin", "larp.exe"));
+        f.Put(Path.Combine(cnf, "series-x.cmd"));
         var progress = new Progress<(long Done, long Total)>();
         var moved = f.At("new-parent", "CNF-Larp-Community");
         Directory.CreateDirectory(f.At("new-parent"));

@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
+StorageChecks.Inventory();
 StorageChecks.PathGuards();
 await StorageChecks.SourceAndRelease();
 await StorageChecks.BuildRemoval();
 await StorageChecks.VodkaCache();
 await StorageChecks.CoroqRemoval();
 await StorageChecks.ContinuedRemoval();
+StorageChecks.LegacyOwnership();
+StorageChecks.AdoptOriginalCnf();
 await StorageChecks.CommunityRemoval();
 await StorageChecks.DarnerRemoval();
 await StorageChecks.ExecutablePlanChanges();

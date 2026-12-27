@@ -10,16 +10,16 @@ internal static partial class StorageChecks
     internal static void PathGuards()
     {
         using var f = new StorageFixture();
-        var adopted = f.Paths.CnfFolder(CnfRunner.Community);
+        var adopted = f.CommunityFolder;
         f.Storage.UseCnfFolder(CnfRunner.Community, adopted, adopted: true);
         f.Config.CnfCommunityTag = "v1";
-        Put(Path.Combine(adopted, "cache", "shader"));
-        Put(Path.Combine(adopted, "bin", "larp.exe"));
-        Put(Path.Combine(adopted, "series-x.cmd"));
-        Put(f.At("pipeline", "file"));
-        Put(f.At("game", "game.exe"));
-        Put(f.At("vodka-data", "cache", "shader"));
-        Put(f.At("vodka-data", "data", "save"));
+        f.Put(Path.Combine(adopted, "cache", "shader"));
+        f.Put(Path.Combine(adopted, "bin", "larp.exe"));
+        f.Put(Path.Combine(adopted, "series-x.cmd"));
+        f.Put(f.At("pipeline", "file"));
+        f.Put(f.At("game", "game.exe"));
+        f.Put(f.At("vodka-data", "cache", "shader"));
+        f.Put(f.At("vodka-data", "data", "save"));
 
         bool Protected(string path) => f.Storage.Protects(path);
         StorageBlockReason CacheReason(string path)
@@ -63,12 +63,12 @@ internal static partial class StorageChecks
     internal static async Task SourceAndRelease()
     {
         using var f = new StorageFixture();
-        var source = RunnerService.SourceDir(f.Custom);
-        var release = RunnerService.ReleaseDir(f.Custom);
-        Put(Path.Combine(source, "built.exe"));
-        Put(Path.Combine(source, "data", "save"));
-        var packaged = Put(Path.Combine(release, "release.exe"));
-        var gameFile = Put(f.At("game", "game.exe"));
+        var source = f.CustomSource;
+        var release = f.CustomRelease;
+        f.Put(Path.Combine(source, "built.exe"));
+        f.Put(Path.Combine(source, "data", "save"));
+        var packaged = f.Put(Path.Combine(release, "release.exe"));
+        var gameFile = f.Put(f.At("game", "game.exe"));
         bool Protected(string path) => f.Storage.Protects(path);
         bool CanRemoveBuild() => f.Storage.CanRemoveBuild(f.Custom);
         Check(CanRemoveBuild(), "custom source and release are eligible");
@@ -101,13 +101,14 @@ internal static partial class StorageChecks
     internal static async Task CoolStart()
     {
         using var f = new StorageFixture();
-        var pipeline = Put(f.At("pipeline", "file"));
-        var community = new StorageRequest(RunnerIds.CnfCommunity, StorageTarget.Installation);
-        var cnf = f.Paths.CnfFolder(CnfRunner.Community);
-        var exe = Put(Path.Combine(cnf, "bin", "larp.exe"));
-        Put(Path.Combine(cnf, "series-x.cmd"));
-        var cnfSave = Put(Path.Combine(cnf, "data", "title", "saves", "slot"));
-        var reset = f.Storage.PlanReset().Single(t => t.RunnerId == community.RunnerId);
+        var pipeline = f.Put(f.At("pipeline", "file"));
+        var cnf = f.CommunityFolder;
+        var exe = f.Put(Path.Combine(cnf, "bin", "larp.exe"));
+        f.Put(Path.Combine(cnf, "series-x.cmd"));
+        var cnfSave = f.Put(Path.Combine(cnf, "data", "title", "saves", "slot"));
+        var reset = new ResetTarget(RunnerIds.CnfCommunity, cnf);
+        Check(f.Storage.PlanReset().SequenceEqual([reset]), "Cool Start lists only the managed installation");
+
         f.Config.PlayerRunnerFolders.Add(cnf);
         Check(!await f.Storage.ResetAsync(reset) && File.Exists(exe), "Cool Start rechecks ownership");
         f.Config.PlayerRunnerFolders.Remove(cnf);
@@ -119,21 +120,21 @@ internal static partial class StorageChecks
     {
         using var f = new StorageFixture();
         var community = new StorageRequest(RunnerIds.CnfCommunity, StorageTarget.Installation);
-        var cnf = f.Paths.CnfFolder(CnfRunner.Community);
-        var cnfCache = Put(Path.Combine(cnf, "cache", "entry"));
-        var exe = Put(Path.Combine(cnf, "bin", "larp.exe"));
-        Put(Path.Combine(cnf, "series-x.cmd"));
+        var cnf = f.CommunityFolder;
+        var cnfCache = f.Put(Path.Combine(cnf, "cache", "entry"));
+        var exe = f.Put(Path.Combine(cnf, "bin", "larp.exe"));
+        f.Put(Path.Combine(cnf, "series-x.cmd"));
         var member = new SharedSaves.Runner(community.RunnerId, "Community", Path.Combine(cnf, "data", "title", "saves"));
         var peer = new SharedSaves.Runner(RunnerIds.CnfAmd, "AMD", f.At("peer", "data", "title", "saves"));
-        var memberSave = Put(Path.Combine(member.Folder, "community-save"));
-        var peerSave = Put(Path.Combine(peer.Folder, "amd-save"));
+        var memberSave = f.Put(Path.Combine(member.Folder, "community-save"));
+        var peerSave = f.Put(Path.Combine(peer.Folder, "amd-save"));
         var slot = Path.Combine("user", "profile", "SARC0000", "v18");
         Directory.CreateDirectory(Path.Combine(member.Folder, slot));
         var header = new byte[296];
         BitConverter.GetBytes(1796068800L).CopyTo(header, 16);
         System.Text.Encoding.Unicode.GetBytes("Storage test").CopyTo(header, 36);
         File.WriteAllBytes(Path.Combine(member.Folder, slot, "1"), header);
-        Put(Path.Combine(member.Folder, slot, "0"));
+        f.Put(Path.Combine(member.Folder, slot, "0"));
         var beforeSharing = f.Plan(community.RunnerId, community.Target);
         f.Shared.Enable([member, peer], member);
         try
@@ -152,9 +153,13 @@ internal static partial class StorageChecks
             using (f.Shared.Lock())
                 await Refused(IsSharingViolation, () => f.Storage.RemoveAsync(cachePlan, RemovalMode.RemoveAll),
                     "active shared writer prevents changes");
-            Check((await f.Storage.RemoveAsync(cachePlan, RemovalMode.RemoveAll)).Reason == StorageBlockReason.None && !File.Exists(cnfCache)
-                && f.Shared.Read()!.Runners.Count == 2 && SaveJunction.PointsTo(member.Folder, f.Shared.Folder)
-                && SaveJunction.PointsTo(peer.Folder, f.Shared.Folder), "sibling cache independent of shared progress");
+            Check((await f.Storage.RemoveAsync(cachePlan, RemovalMode.RemoveAll)).Allowed && !File.Exists(cnfCache),
+                "sibling cache independent of shared progress");
+            var participants = f.Shared.Read()!.Runners;
+            Check(participants.Count == 2 && participants.Select(r => (r.Id, r.Folder)).ToHashSet()
+                .SetEquals([(member.Id, member.Folder), (peer.Id, peer.Folder)])
+                && SaveJunction.PointsTo(member.Folder, f.Shared.Folder) && SaveJunction.PointsTo(peer.Folder, f.Shared.Folder),
+                "cache cleanup preserves both shared participants and junctions");
             Check(File.ReadAllText(Path.Combine(peer.Folder, slot, "0")) == "shared progress"
                 && File.ReadAllText(Path.Combine(member.Folder, slot, "0")) == "shared progress",
                 "both runners retain the latest shared progress");
