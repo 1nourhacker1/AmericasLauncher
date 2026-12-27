@@ -2350,6 +2350,7 @@ Delete Achievements.dll from: {0}? Other mods are not touched. Your progress and
 Could not read the SumoNoir Achievements releases: {0} ||| Impossible de lire les versions de SumoNoir Achievements : {0}
 Could not install SumoNoir Achievements: {0} ||| Impossible d'installer SumoNoir Achievements : {0}
 Vodka - Nvidia Only ||| Vodka - Nvidia uniquement
+Only for Nvidia ||| Uniquement pour Nvidia
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| Menu Trainer et Co-op en ligne pour les runners DirectX 12. L'installation demande pour quel runner il est destiné.
 Custom Radio with Vise Mod ||| Custom Radio with Vise Mod
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| Ajoute votre propre station à la roue radio : musique locale, YouTube, Plex ou Spotify. L'installation lance l'installateur de l'auteur pour chaque runner choisi (VISE est aussi installé s'il manque). La suppression conserve votre musique, vos paramètres et VISE.

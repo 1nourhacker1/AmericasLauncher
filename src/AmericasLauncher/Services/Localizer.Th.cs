@@ -2178,6 +2178,7 @@ Resolution and the game's graphics settings. ||| ความละเอีย�
 Install Release ▾ ||| ติดตั้งรุ่น ▾
 Choose a release ||| เลือกรุ่น
 Vodka - Nvidia Only ||| Vodka - Nvidia เท่านั้น
+Only for Nvidia ||| สำหรับ Nvidia เท่านั้น
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| เมนู Trainer และ Online Co-Op สำหรับ runner DirectX 12 การติดตั้งจะถามว่าใช้กับ runner ใด
 Custom Radio with Vise Mod ||| Custom Radio with Vise Mod
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| เพิ่มสถานีของคุณเองลงในวงล้อวิทยุ: เพลงในเครื่อง YouTube, Plex หรือ Spotify การติดตั้งจะรันตัวติดตั้งของผู้พัฒนาสำหรับแต่ละ runner ที่เลือก (ติดตั้ง VISE ด้วยหากยังไม่มี) การลบจะเก็บเพลง การตั้งค่า และ VISE ไว้

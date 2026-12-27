@@ -1891,6 +1891,7 @@ Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| Не
 Downloads the newest stable MiniXS.exe. ||| Завантажує найновішу стабільну версію MiniXS.exe.
 More runners will be added in the future. ||| Згодом буде додано більше ранерів.
 Vodka - Nvidia Only ||| Vodka - лише Nvidia
+Only for Nvidia ||| Лише для Nvidia
 Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| Керування клавіатурою й мишею для Vodka через власний інсталятор релізу. «Встановити» завантажує найновіший реліз і перевіряє його.
 Remove truekeys from Vodka ||| Вилучити truekeys з Vodka
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| Меню трейнера й онлайн-кооперативу для ранерів DirectX 12. «Встановити» запитує, для якого ранера.

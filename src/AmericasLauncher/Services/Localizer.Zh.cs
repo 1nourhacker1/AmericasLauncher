@@ -2122,6 +2122,7 @@ Resolution and the game's graphics settings. ||| 分辨率和游戏的画面设�
 Install Release ▾ ||| 安装发行版 ▾
 Choose a release ||| 选择一个发行版
 Vodka - Nvidia Only ||| Vodka - 仅 Nvidia
+Only for Nvidia ||| 仅限 Nvidia
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| 适用于 DirectX 12 运行器的 Trainer 和在线合作菜单。安装时会询问用于哪个运行器。
 Custom Radio with Vise Mod ||| Custom Radio with Vise Mod
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| 在电台轮盘中添加你自己的电台：本地音乐、YouTube、Plex 或 Spotify。安装时会为每个所选运行器运行作者提供的安装程序（如果缺少 VISE，也会一并安装）。删除会保留你的音乐、设置和 VISE。

@@ -2177,6 +2177,7 @@ Resolution and the game's graphics settings. ||| Resolución e opcións gráfica
 Install Release ▾ ||| Instalar versión ▾
 Choose a release ||| Escolle unha versión
 Vodka - Nvidia Only ||| Vodka - Só Nvidia
+Only for Nvidia ||| Só para Nvidia
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| Menú de Trainer e Online Co-Op para runners de DirectX 12. Instalar pregunta para que runner é.
 Custom Radio with Vise Mod ||| Custom Radio with Vise Mod
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| Engade a túa propia emisora á roda de radio: música local, YouTube, Plex ou Spotify. Instalar executa o instalador do autor para cada runner escollido (VISE instálase tamén se falta). Eliminar conserva a túa música, os teus axustes e VISE.
