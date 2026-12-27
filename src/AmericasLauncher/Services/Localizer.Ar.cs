@@ -2762,5 +2762,6 @@ Downloading SDL3... ||| جارٍ تنزيل SDL3...
 SDL3.dll is in the Darner folder. ||| ملف SDL3.dll موجود في مجلد Darner.
 SDL3 download failed. See the log. ||| فشل تنزيل SDL3. راجع السجل.
 Download the DLSS, FSR and SDL3 files Darner can use. ||| نزّل ملفات DLSS وFSR وSDL3 التي يمكن لـ Darner استخدامها.
+Graphics card ||| بطاقة الرسوميات
 """;
 }

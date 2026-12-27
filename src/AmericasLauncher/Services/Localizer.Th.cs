@@ -2677,5 +2677,6 @@ Downloading SDL3... ||| กำลังดาวน์โหลด SDL3...
 SDL3.dll is in the Darner folder. ||| SDL3.dll อยู่ในโฟลเดอร์ Darner แล้ว
 SDL3 download failed. See the log. ||| ดาวน์โหลด SDL3 ไม่สำเร็จ ดูบันทึก
 Download the DLSS, FSR and SDL3 files Darner can use. ||| ดาวน์โหลดไฟล์ DLSS, FSR และ SDL3 ที่ Darner ใช้ได้
+Graphics card ||| การ์ดจอ
 """;
 }

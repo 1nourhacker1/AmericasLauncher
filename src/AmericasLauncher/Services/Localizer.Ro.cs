@@ -2675,5 +2675,6 @@ Downloading SDL3... ||| Se descarcă SDL3...
 SDL3.dll is in the Darner folder. ||| SDL3.dll se află în folderul Darner.
 SDL3 download failed. See the log. ||| Descărcarea SDL3 a eșuat. Vezi jurnalul.
 Download the DLSS, FSR and SDL3 files Darner can use. ||| Descarcă fișierele DLSS, FSR și SDL3 pe care Darner le poate folosi.
+Graphics card ||| Placă grafică
 """;
 }
