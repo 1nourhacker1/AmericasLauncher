@@ -394,7 +394,6 @@ public partial class MainWindow
         TequilaBreakB.Visibility = Visibility.Collapsed;
         TequilaGameSettingsButton.Visibility = Visibility.Collapsed;
         TequilaRuntimeButton.Visibility = Visibility.Collapsed;
-        TequilaLauncherButton.Visibility = Visibility.Collapsed;
         TequilaUninstallButton.Visibility = Visibility.Collapsed;
     }
 
@@ -421,8 +420,6 @@ public partial class MainWindow
         TequilaToolRow.Visibility = Visibility.Visible;
         TequilaGameSettingsButton.Visibility = Visibility.Visible;
         TequilaRuntimeButton.Visibility = Visibility.Visible;
-        TequilaLauncherButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
-        TequilaLauncherButton.IsEnabled = idle;
         TequilaUninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
         TequilaBreakB.Visibility = Visibility.Visible;
 
@@ -431,27 +428,5 @@ public partial class MainWindow
 
         // Install and Check live in LaunchActionDock, which was sized before these buttons became visible.
         SyncActionDock(LaunchActionDock);
-    }
-
-    /// <summary>Opens tequila-launcher.exe on the same folders, for the options AL's window does not have.</summary>
-    private void TequilaOwnLauncher_Click(object sender, RoutedEventArgs e)
-    {
-        if (_tqRunning || _tqBusy) return;
-        try
-        {
-            if (!File.Exists(TequilaService.OwnLauncherExe))
-            {
-                TequilaLog("Install Tequila first.");
-                return;
-            }
-            TequilaService.PrepareFolder();
-            var start = new ProcessStartInfo(TequilaService.OwnLauncherExe) { UseShellExecute = false, WorkingDirectory = TequilaService.Dir };
-            LaunchOptionsService.Apply(start.Environment, TequilaService.PathEnvironment(_config?.GameFolder ?? ""));
-            using var process = Process.Start(start);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
-        {
-            TequilaLog("ERROR: Could not open Tequila Launcher: " + ex.Message);
-        }
     }
 }
